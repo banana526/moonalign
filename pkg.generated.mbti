@@ -18,6 +18,8 @@ pub fn key(Int64, group? : String) -> Key
 
 pub fn policy(direction? : Direction, exact? : Bool, tolerance? : UInt64) -> Policy
 
+pub fn profile(Array[Key]) -> Profile
+
 pub fn[T] project(Array[Decision], Array[T]) -> Result[Array[T?], Problem]
 
 pub fn scan(Array[Key], Array[Key], rule? : Policy) -> Result[Array[Decision], Problem]
@@ -34,12 +36,12 @@ pub(all) struct Budget {
   tolerance : UInt64
   accepted : Int32
   too_far : Int32
-  unreachable : Int32
+  unavailable : Int32
 }
 
 pub struct Calibration {
   total : Int32
-  unreachable : Int32
+  unavailable : Int32
   // private fields
 }
 pub fn Calibration::budget(Self, UInt64) -> Budget
@@ -88,6 +90,20 @@ pub(all) enum Goal {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct GroupProfile {
+  group : String
+  rows : Int32
+  start : Int64
+  end : Int64
+  distinct : Int32
+  duplicate_rows : Int32
+  max_run : Int32
+  regressions : Int32
+  max_gap : UInt64?
+  gap_ends_at_row : Int32?
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Hit {
   row : Int32
   time : Int64
@@ -131,6 +147,13 @@ pub(all) struct Metrics {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum Order {
+  Global
+  Partitioned
+  Arbitrary
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Policy {
   direction : Direction
   exact : Bool
@@ -147,6 +170,14 @@ pub(all) enum Problem {
   InvalidGrid
   RowLimit
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Profile {
+  total : Int32
+  first_regression : Int32?
+  groups : Array[GroupProfile]
+}
+pub fn Profile::order(Self) -> Order
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Report {

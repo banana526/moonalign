@@ -3,7 +3,7 @@
 /// calibration. Coverage always uses the full query population.
 pub struct Calibration {
   total : Int32
-  unreachable : Int32
+  unavailable : Int32
   priv distances : Array[UInt64]
 }
 
@@ -24,7 +24,7 @@ pub(all) struct Budget {
   tolerance : UInt64
   accepted : Int32
   too_far : Int32
-  unreachable : Int32
+  unavailable : Int32
 }
 
 ///|
@@ -46,7 +46,7 @@ pub fn Index::calibrate(
   distances.sort()
   {
     total: left.length(),
-    unreachable: left.length() - distances.length(),
+    unavailable: left.length() - distances.length(),
     distances,
   }
 }
@@ -68,7 +68,7 @@ pub fn Calibration::budget(self : Calibration, tolerance : UInt64) -> Budget {
     tolerance,
     accepted: lo,
     too_far: self.distances.length() - lo,
-    unreachable: self.unreachable,
+    unavailable: self.unavailable,
   }
 }
 
@@ -104,7 +104,7 @@ pub fn Calibration::frontier(self : Calibration) -> Array[Budget] {
       tolerance: limit,
       accepted: i,
       too_far: self.distances.length() - i,
-      unreachable: self.unreachable,
+      unavailable: self.unavailable,
     })
   }
   out

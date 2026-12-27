@@ -1,5 +1,5 @@
 ///|
-test "unreachable groups count against the target; ties advance coverage in one step" {
+test "unavailable groups count against the target; ties advance coverage in one step" {
   let ix = @moonalign.index([@moonalign.key(0)])
   let q = [
     @moonalign.key(0),
@@ -34,7 +34,7 @@ test "calibration supports full unsigned range, empty and strict inputs" {
     Satisfied(18446744073709551615UL, 1),
   )
   assert_true(
-    ix.calibrate([@moonalign.key(-9223372036854775808L)], exact=false).unreachable ==
+    ix.calibrate([@moonalign.key(-9223372036854775808L)], exact=false).unavailable ==
     1,
   )
 }
