@@ -79,6 +79,7 @@ pub fn Index::cursor(Self, rule? : Policy) -> Cursor
 pub fn[T] Index::fold_in(Self, Key, Window, init~ : T, (T, Hit) -> T) -> T
 pub fn Index::hits_in(Self, Key, Window) -> Array[Hit]
 pub fn Index::lookup(Self, Key, rule? : Policy) -> Decision
+pub fn Index::metrics(Self, Array[Double?]) -> Result[MetricIndex, Problem]
 pub fn Index::query(Self, Array[Key], rule? : Policy) -> Array[Decision]
 pub fn Index::resample(Self, Array[Key], Array[Double?], max_gap? : UInt64) -> Result[Array[Estimate], Problem]
 
@@ -86,6 +87,22 @@ pub fn Index::resample(Self, Array[Key], Array[Double?], max_gap? : UInt64) -> R
 pub(all) struct Key {
   time : Int64
   group : String
+}
+
+pub struct MetricIndex {
+  // private fields
+}
+pub fn MetricIndex::measure(Self, Key, Window) -> Metrics
+pub fn MetricIndex::rolling(Self, Array[Key], Window) -> Array[Metrics]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Metrics {
+  count : Int32
+  skipped : Int32
+  minimum : Sample?
+  maximum : Sample?
+  mean : Double?
+  variance : Double?
 }
 
 #derive(Eq, @debug.Debug)
@@ -110,6 +127,13 @@ pub(all) enum Problem {
 pub(all) struct Report {
   overall : Summary
   groups : Array[(String, Summary)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sample {
+  row : Int32
+  time : Int64
+  value : Double
 }
 
 pub struct Stream {
