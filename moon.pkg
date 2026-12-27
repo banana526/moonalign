@@ -1,4 +1,1 @@
-import {
-  "moonbitlang/core/int64",
-  "moonbitlang/core/uint64",
-}
+// No external dependencies.
