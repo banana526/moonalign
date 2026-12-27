@@ -1,0 +1,149 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "banana526/moonalign"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn audit(Array[Key], Array[Decision]) -> Result[Report, Problem]
+
+pub fn distance(Int64, Int64) -> UInt64
+
+pub fn grid(start~ : Int64, end~ : Int64, step~ : UInt64, limit~ : Int32, group? : String) -> Result[Array[Key], Problem]
+
+pub fn index(Array[Key]) -> Index
+
+pub fn key(Int64, group? : String) -> Key
+
+pub fn policy(direction? : Direction, exact? : Bool, tolerance? : UInt64) -> Policy
+
+pub fn[T] project(Array[Decision], Array[T]) -> Result[Array[T?], Problem]
+
+pub fn scan(Array[Key], Array[Key], rule? : Policy) -> Result[Array[Decision], Problem]
+
+pub fn stream(exact? : Bool, tolerance? : UInt64) -> Stream
+
+pub fn window(before~ : UInt64, after? : UInt64, include_start? : Bool, include_end? : Bool) -> Window
+
+// Errors
+
+// Types and methods
+pub struct Cursor {
+  // private fields
+}
+pub fn Cursor::batch(Self, Array[Key]) -> Result[Array[Decision], Problem]
+pub fn Cursor::last_time(Self, String) -> Int64?
+pub fn Cursor::rewind(Self, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Decision {
+  Matched(Hit)
+  TooFar(Hit)
+  NoCandidate
+  UnknownGroup
+}
+pub fn Decision::row(Self) -> Int32?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Direction {
+  Backward
+  Forward
+  Nearest
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Estimate {
+  Observed(Int32, Double)
+  Linear(Int32, Int32, Double)
+  MissingValue
+  WideGap(UInt64)
+  Outside
+  AbsentGroup
+}
+pub fn Estimate::value(Self) -> Double?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hit {
+  row : Int32
+  time : Int64
+  distance : UInt64
+}
+
+pub struct Index {
+  size : Int32
+  // private fields
+}
+pub fn Index::count_in(Self, Key, Window) -> Int32
+pub fn Index::cursor(Self, rule? : Policy) -> Cursor
+pub fn[T] Index::fold_in(Self, Key, Window, init~ : T, (T, Hit) -> T) -> T
+pub fn Index::hits_in(Self, Key, Window) -> Array[Hit]
+pub fn Index::lookup(Self, Key, rule? : Policy) -> Decision
+pub fn Index::query(Self, Array[Key], rule? : Policy) -> Array[Decision]
+pub fn Index::resample(Self, Array[Key], Array[Double?], max_gap? : UInt64) -> Result[Array[Estimate], Problem]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Key {
+  time : Int64
+  group : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Policy {
+  direction : Direction
+  exact : Bool
+  tolerance : UInt64?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Problem {
+  Unsorted(String, Int32, Int64, Int64)
+  LengthMismatch(Int32, Int32)
+  InvalidRow(Int32, Int32)
+  ClosedThrough(Int64)
+  NotReady(Int64)
+  InvalidGrid
+  RowLimit
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Report {
+  overall : Summary
+  groups : Array[(String, Summary)]
+}
+
+pub struct Stream {
+  // private fields
+}
+pub fn Stream::advance(Self, Array[Key], Array[Key], through~ : Int64) -> Result[Array[Decision], Problem]
+pub fn Stream::retained(Self) -> Int32
+pub fn Stream::right_size(Self) -> Int32
+pub fn Stream::watermark(Self) -> Int64?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Summary {
+  total : Int32
+  matched : Int32
+  exact : Int32
+  past : Int32
+  future : Int32
+  unknown_group : Int32
+  no_candidate : Int32
+  too_far : Int32
+  p50 : UInt64?
+  p95 : UInt64?
+  worst : UInt64?
+}
+pub fn Summary::coverage(Self) -> Double?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Window {
+  before : UInt64
+  after : UInt64
+  include_start : Bool
+  include_end : Bool
+}
+
+// Type aliases
+
+// Traits
