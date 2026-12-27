@@ -16,6 +16,10 @@ pub fn index(Array[Key]) -> Index
 
 pub fn key(Int64, group? : String) -> Key
 
+pub fn normalize(Array[Key], source~ : Tick, target~ : Tick, offset? : Int64, rounding? : Rounding) -> Result[Array[Key], ClockError]
+
+pub fn normalize_groups(Array[Key], Map[String, Clock], target~ : Tick, rounding? : Rounding) -> Result[Array[Key], ClockError]
+
 pub fn policy(direction? : Direction, exact? : Bool, tolerance? : UInt64) -> Policy
 
 pub fn profile(Array[Key]) -> Profile
@@ -47,6 +51,20 @@ pub struct Calibration {
 pub fn Calibration::budget(Self, UInt64) -> Budget
 pub fn Calibration::frontier(Self) -> Array[Budget]
 pub fn Calibration::minimum(Self, Int32) -> Goal
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Clock {
+  unit : Tick
+  offset : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ClockError {
+  PrecisionLoss(Int32, Int64)
+  ScaleOverflow(Int32, Int64)
+  OffsetOverflow(Int32, Int64)
+  Unconfigured(Int32, String)
+}
 
 pub struct Cursor {
   // private fields
@@ -186,6 +204,13 @@ pub(all) struct Report {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) enum Rounding {
+  Reject
+  Floor
+  Ceiling
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Sample {
   row : Int32
   time : Int64
@@ -215,6 +240,14 @@ pub(all) struct Summary {
   worst : UInt64?
 }
 pub fn Summary::coverage(Self) -> Double?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tick {
+  Seconds
+  Milliseconds
+  Microseconds
+  Nanoseconds
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Window {
