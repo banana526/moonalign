@@ -1,0 +1,12 @@
+_build/
+target/
+.mooncakes/
+.moon/
+__pycache__/
+*.zip
+*.exe
+*.wasm
+*.cjs
+*.js
+*.map
+.DS_Store
