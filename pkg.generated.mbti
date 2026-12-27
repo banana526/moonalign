@@ -29,6 +29,23 @@ pub fn window(before~ : UInt64, after? : UInt64, include_start? : Bool, include_
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Budget {
+  tolerance : UInt64
+  accepted : Int32
+  too_far : Int32
+  unreachable : Int32
+}
+
+pub struct Calibration {
+  total : Int32
+  unreachable : Int32
+  // private fields
+}
+pub fn Calibration::budget(Self, UInt64) -> Budget
+pub fn Calibration::frontier(Self) -> Array[Budget]
+pub fn Calibration::minimum(Self, Int32) -> Goal
+
 pub struct Cursor {
   // private fields
 }
@@ -64,6 +81,13 @@ pub(all) enum Estimate {
 pub fn Estimate::value(Self) -> Double?
 
 #derive(Eq, @debug.Debug)
+pub(all) enum Goal {
+  Satisfied(UInt64, Int32)
+  Unattainable(Int32)
+  InvalidTarget
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Hit {
   row : Int32
   time : Int64
@@ -74,6 +98,7 @@ pub struct Index {
   size : Int32
   // private fields
 }
+pub fn Index::calibrate(Self, Array[Key], direction? : Direction, exact? : Bool) -> Calibration
 pub fn Index::count_in(Self, Key, Window) -> Int32
 pub fn Index::cursor(Self, rule? : Policy) -> Cursor
 pub fn[T] Index::fold_in(Self, Key, Window, init~ : T, (T, Hit) -> T) -> T
