@@ -21,3 +21,4 @@ jobs:
       - run: python -m pip install pandas==2.2.2 numpy==1.26.4
       - run: python tools/verify.py --oracle
       - run: moon run examples/bench --release
+      - run: python tools/mutations.py
