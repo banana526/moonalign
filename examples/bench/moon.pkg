@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/bench" @timer,
+  "banana526/moonalign" @ma,
+}
+
+pkgtype(kind: "executable")
