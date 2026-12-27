@@ -12,6 +12,8 @@ pub fn distance(Int64, Int64) -> UInt64
 
 pub fn grid(start~ : Int64, end~ : Int64, step~ : UInt64, limit~ : Int32, group? : String) -> Result[Array[Key], Problem]
 
+pub fn history(Array[Revision]) -> History
+
 pub fn index(Array[Key]) -> Index
 
 pub fn key(Int64, group? : String) -> Key
@@ -121,6 +123,13 @@ pub(all) struct GroupProfile {
   gap_ends_at_row : Int32?
 }
 
+pub struct History {
+  size : Int32
+  // private fields
+}
+pub fn History::as_of(Self, Key, inclusive? : Bool, tolerance? : UInt64) -> Decision
+pub fn History::query(Self, Array[Key], inclusive? : Bool, tolerance? : UInt64) -> Array[Decision]
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Hit {
   row : Int32
@@ -201,6 +210,12 @@ pub fn Profile::order(Self) -> Order
 pub(all) struct Report {
   overall : Summary
   groups : Array[(String, Summary)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Revision {
+  event : Key
+  published : Int64
 }
 
 #derive(Eq, @debug.Debug)
