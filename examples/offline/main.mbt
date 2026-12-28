@@ -14,6 +14,7 @@ priv struct Line {
 #derive(ToJson)
 priv struct Output {
   rows : Array[Line]
+  sources : Array[Array[String]]
   values : Array[String]
   matched : Int32
   expired : Int32
@@ -86,6 +87,7 @@ fn run(
   let summary = @ma.audit(a.keys, decisions).unwrap().overall
   let output : Output = {
     rows: Array::makei(a.keys.length(), fn(i) { line(a.keys[i], decisions[i]) }),
+    sources: b.keys.map(fn(k) { [k.group, k.time.to_string()] }),
     values: b.values,
     matched: summary.matched,
     expired: summary.too_far,

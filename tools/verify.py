@@ -23,7 +23,12 @@ def inspect_source(package):
     required = {"LICENSE", "README.md", "moon.mod", "moon.pkg", "THIRD_PARTY.md",
                 "licenses/core-LICENSE.txt", "licenses/core-NOTICE.txt",
                 "examples/demo/main.mbt", "tools/differential.py", "tools/verify.py"}
-    required.update(p.name for p in ROOT.glob("*.mbt"))
+    required.update({"tools/preview.html", "tools/browser_test.cjs", "tools/offline.py", "tools/mutations.py",
+                     "docs/design.md", "docs/verification.md", "CHANGELOG.md"})
+    for folder in [ROOT, ROOT/"csv", ROOT/"examples/demo", ROOT/"examples/bench",
+                   ROOT/"examples/offline"]:
+        required.update(f.relative_to(ROOT).as_posix() for f in folder.iterdir()
+                        if f.suffix in {".mbt", ".mbti", ".pkg"})
     allowed = {".mbt", ".mbti", ".md", ".pkg", ".mod", ".py"}
     names = package.namelist()
     check(len(names) == len(set(names)), "duplicate archive entries")
@@ -62,6 +67,9 @@ def main():
                            "accepted=1/3 stale=1 absent=1", "row 1 | t=9 expired=true"]:
                 check(marker in demo, f"missing output: {marker}")
             print(demo, flush=True)
+        run(sys.executable, "-s", "tools/offline.py", cwd=work)
+        if "--browser" in sys.argv:
+            run("node", "tools/browser_test.cjs", cwd=work)
         if "--oracle" in sys.argv:
             run(sys.executable, "-s", "tools/differential.py", cwd=work)
             run(sys.executable, "-s", "tools/differential.py", "--target", "js",

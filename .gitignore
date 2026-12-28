@@ -10,3 +10,4 @@ __pycache__/
 *.js
 *.map
 .DS_Store
+!tools/browser_test.cjs
