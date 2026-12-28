@@ -13,7 +13,7 @@
 
 ## 从源码运行
 
-当前版本为 0.1.0 本地候选版。安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
+当前版本为 0.2.0 本地候选版。安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
 
 ```sh
 moon check --deny-warn
@@ -25,9 +25,19 @@ moon run examples/bench --release
 
 [六组可执行示例](examples/demo/main.mbt) 涵盖传感器关联、成交前行情、故障前 CPU 窗口、实验数据插值、设备覆盖率和跨批次流水线。所有输入均为合成数据。
 
+## 用自己的 CSV 验证
+
+在源码目录运行 `python tools/offline.py`，打开生成的 `_build/MoonAlign.html`。构建需要 Python 3、MoonBit 及配套 Core，网页运行只需支持 BigInt 的现代浏览器，无需启动服务器。每次生成时都会嵌入本机所用 Core 的许可与 NOTICE，可展开页脚查看。
+
+1. 选择“温湿度传感器”，点击第 9 秒的事件。读数表最近一条历史数据在第 4 秒，差值为 5，默认容差为 2，结果被拒绝。
+2. 将最大时间差改成 5 并重新计算。边界包含在容差内，此时可用读数为 63%。切换至最近时间会选择第 10 秒的读数，说明最近邻可能看到未来信息。
+3. 粘贴或导入两张表，点击任意结果查看同组时间轴。切换到“仅未匹配”可定位原因。导出 JSON 保留全部输入与事件，时间和差值为十进制字符串，`candidate` 为从 0 开始的读数位置，只有 `status=ok` 才能用作已接受的业务值。
+
+事件表为 `time,group`，读数表为 `time,group,value`，固定表头可省略。时间需统一单位，组名保留空格，读数为文本。支持 UTF-8 BOM、双引号字段和双引号转义。忽略空行，禁止跨行字段。每表限 1 MiB、10000 条数据，单行限 4096 个 UTF-16 单元。图上同像素标记可能重叠，精确数值见明细。
+
 ## 在自己的程序中使用
 
-从源码包直接试用时，参照 [示例包配置](examples/demo/moon.pkg) 在本模块下建立子包。外部工程可将本地模块作为路径依赖，发布前请勿假定注册表已有此名称。包导入方式如下。
+从源码包直接试用时，参照 [示例包配置](examples/demo/moon.pkg) 在本模块下建立子包。独立工程的接入方式已在 `tools/verify.py` 的 `downstream` 中实测。将本库与应用放在同一空目录的 `lib` 和 `consumer` 两个子目录内，在应用的 `moon.mod` 中声明 `import { "banana526/moonalign@0.2.0" }`。在共同父目录运行 `moon work init lib consumer`，进入应用目录执行 `moon run .`。可参考 [MoonBit 工作区说明](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html#dependency-management)。以下为应用的 `moon.pkg` 和 `main.mbt`。
 
 ```moonbit
 import {

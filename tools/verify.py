@@ -45,6 +45,39 @@ def inspect_source(package):
     print(f"Audited {len(names)} source and notice files", flush=True)
 
 
+def downstream(archive, version):
+    """Import the unpacked public surface from a distinct workspace member."""
+    with TemporaryDirectory(dir=ROOT.parent, prefix="moonalign-workspace-") as d:
+        parent = Path(d)
+        app = parent/"consumer"
+        app.mkdir()
+        with ZipFile(archive) as package:
+            inspect_source(package)
+            package.extractall(parent/"lib")
+        (app/"moon.mod").write_text(
+            'name = "external/check"\nversion = "0.1.0"\n'
+            f'import {{ "banana526/moonalign@{version}" }}\n', encoding="utf-8")
+        (app/"moon.pkg").write_text(
+            'import { "banana526/moonalign" @ma, "banana526/moonalign/csv" }\n'
+            'pkgtype(kind: "executable")\n', encoding="utf-8")
+        (app/"main.mbt").write_text("""
+fn main {
+  let rows = @csv.parse("9007199254740993,x,88",readings=true).unwrap()
+  let q = @ma.key(9007199254740994L,group="x")
+  let d = @ma.index(rows.keys).lookup(q,rule=@ma.policy(tolerance=1))
+  guard d is Matched(hit) && hit.distance == 1UL else { abort("expected one tick") }
+  println(rows.values[hit.row])
+}
+""", encoding="utf-8")
+        run("moon", "work", "init", "lib", "consumer", cwd=parent)
+        for target in ["wasm-gc", "js"]:
+            output = subprocess.check_output(
+                ["moon", "run", ".", "--target", target, "--deny-warn"],
+                cwd=app, text=True)
+            check(output.strip() == "88", f"external consumer failed on {target}")
+            print("External consumer passed:", target)
+
+
 def main():
     run("moon", "version", "--all")
     run("moon", "fmt", "--check")
@@ -74,6 +107,7 @@ def main():
             run(sys.executable, "-s", "tools/differential.py", cwd=work)
             run(sys.executable, "-s", "tools/differential.py", "--target", "js",
                 "--seed", "867", "--batches", "30", cwd=work)
+    downstream(packages[0], version)
     print("Verified SHA256", hashlib.sha256(packages[0].read_bytes()).hexdigest())
 
 
