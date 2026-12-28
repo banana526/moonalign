@@ -1,11 +1,11 @@
 ///|
 /// A backward-only join for event sources with a shared inclusive watermark.
 /// Retains one right record per observed group, regardless of stream duration.
-pub struct Stream {
-  priv latest : Map[String, Record]
-  priv rule : Policy
-  priv mut closed : Int64?
-  priv mut count : Int32
+struct Stream {
+  latest : Map[String, Record]
+  rule : Policy
+  mut closed : Int64?
+  mut count : Int32
 }
 
 ///|

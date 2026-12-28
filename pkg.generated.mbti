@@ -68,9 +68,7 @@ pub(all) enum ClockError {
   Unconfigured(Int32, String)
 }
 
-pub struct Cursor {
-  // private fields
-}
+type Cursor
 pub fn Cursor::batch(Self, Array[Key]) -> Result[Array[Decision], Problem]
 pub fn Cursor::last_time(Self, String) -> Int64?
 pub fn Cursor::rewind(Self, String) -> Unit
@@ -157,9 +155,7 @@ pub(all) struct Key {
   group : String
 }
 
-pub struct MetricIndex {
-  // private fields
-}
+type MetricIndex
 pub fn MetricIndex::measure(Self, Key, Window) -> Metrics
 pub fn MetricIndex::rolling(Self, Array[Key], Window) -> Array[Metrics]
 
@@ -232,9 +228,7 @@ pub(all) struct Sample {
   value : Double
 }
 
-pub struct Stream {
-  // private fields
-}
+type Stream
 pub fn Stream::advance(Self, Array[Key], Array[Key], through~ : Int64) -> Result[Array[Decision], Problem]
 pub fn Stream::retained(Self) -> Int32
 pub fn Stream::right_size(Self) -> Int32

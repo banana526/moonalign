@@ -2,10 +2,10 @@
 /// Stateful probing of a fixed index with nondecreasing times per group.
 /// Different groups may advance independently. Unlike Stream, future rows
 /// are known, so all three policies are supported.
-pub struct Cursor {
-  priv source : Index
-  priv positions : Map[String, Position]
-  priv rule : Policy
+struct Cursor {
+  source : Index
+  positions : Map[String, Position]
+  rule : Policy
 }
 
 ///|

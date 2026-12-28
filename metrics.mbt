@@ -32,9 +32,9 @@ priv struct Moments {
 
 ///|
 /// Read-only segment trees, one per group, over a snapshot of numeric samples.
-pub struct MetricIndex {
-  priv source : Index
-  priv trees : Map[String, Array[Moments?]]
+struct MetricIndex {
+  source : Index
+  trees : Map[String, Array[Moments?]]
 }
 
 ///|
