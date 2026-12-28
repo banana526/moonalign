@@ -13,7 +13,7 @@
 
 ## 从源码运行
 
-当前版本为 0.2.0 本地候选版。安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
+当前版本为 0.2.0 源码候选版。安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
 
 ```sh
 moon check --deny-warn

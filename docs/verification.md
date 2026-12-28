@@ -12,7 +12,7 @@ moon run examples/bench --release
 moon run examples/bench --target js --release
 ```
 
-`verify.py` 先格式检查、打包，再比对压缩包文件内容，检查必需源码、许可和通知文件，在新目录解压，逐后端检查、构建、测试、验证六个示例输出。`--oracle` 在临时目录从固定种子生成测试数据。脚本使用 Python 标准库和 pandas，代码生成完成后会清理临时副本。未发布时清单中 repository 留空，打包提示此项警告。公开前须配置真实链接并重新验证。
+`verify.py` 先格式检查、打包，再比对压缩包文件内容，检查必需源码、许可和通知文件，在新目录解压，逐后端检查、构建、测试、验证六个示例输出。`--oracle` 在临时目录从固定种子生成测试数据。脚本使用 Python 标准库和 pandas，代码生成完成后会清理临时副本。模块清单中的 repository 指向 [GitHub 源码仓库](https://github.com/banana526/moonalign)。
 
 验证脚本还会创建一个全新的 MoonBit 工作区，将解压后的库和单独的应用作为两个成员，在两种后端通过公开接口解析 CSV，核对超过 JS 安全整数范围的两个相邻时间戳。此项验证覆盖本地工作区，未验证线上注册表下载。
 
@@ -42,4 +42,4 @@ moon run examples/bench --target js --release
 
 ## 交付前检查
 
-本地 Git 开发记录、源码包与 GitHub Actions 配置可检查。公开仓库、线上 CI、真实 Issue / PR、包名归属和 Mooncakes 发布结果需独立核验。本地实测无法证明已完成这些步骤。
+[提交记录](https://github.com/banana526/moonalign/commits/main/)和[线上 CI](https://github.com/banana526/moonalign/actions)可单独核查。Mooncakes 发布状态以注册表为准。
