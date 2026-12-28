@@ -112,6 +112,11 @@ fn decide(
     time: r.time,
     distance: distance(r.time, time),
   }
+  classify(hit, rule)
+}
+
+///|
+fn classify(hit : Hit, rule : Policy) -> Decision {
   match rule.tolerance {
     Some(limit) if hit.distance > limit => TooFar(hit)
     _ => Matched(hit)
