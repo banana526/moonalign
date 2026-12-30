@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 import hashlib
+import os
+import re
 import subprocess
 import sys
 
@@ -46,14 +48,15 @@ def inspect_source(package):
 
 
 def downstream(archive, version):
-    """Import the unpacked public surface from a distinct workspace member."""
+    """With no archive, resolve the released module from the public registry."""
     with TemporaryDirectory(dir=ROOT.parent, prefix="moonalign-workspace-") as d:
         parent = Path(d)
         app = parent/"consumer"
         app.mkdir()
-        with ZipFile(archive) as package:
-            inspect_source(package)
-            package.extractall(parent/"lib")
+        if archive:
+            with ZipFile(archive) as package:
+                inspect_source(package)
+                package.extractall(parent/"lib")
         (app/"moon.mod").write_text(
             'name = "external/check"\nversion = "0.1.0"\n'
             f'import {{ "banana526/moonalign@{version}" }}\n', encoding="utf-8")
@@ -69,7 +72,14 @@ fn main {
   println(rows.values[hit.row])
 }
 """, encoding="utf-8")
-        run("moon", "work", "init", "lib", "consumer", cwd=parent)
+        if archive:
+            run("moon", "work", "init", "lib", "consumer", cwd=parent)
+        else:
+            run("moon", "update", cwd=app)
+            run("moon", "check", "--deny-warn", cwd=app)
+            tree = subprocess.check_output(["moon", "tree"], cwd=app, text=True, encoding="utf-8")
+            print(tree, flush=True)
+            check("banana526/moonalign@" + version in tree, "unexpected registry version")
         for target in ["wasm-gc", "js"]:
             output = subprocess.check_output(
                 ["moon", "run", ".", "--target", target, "--deny-warn"],
@@ -78,12 +88,44 @@ fn main {
             print("External consumer passed:", target)
 
 
+def read_version(path):
+    return next(line for line in path.read_text(encoding="utf-8").splitlines()
+                if line.startswith("version")).split('"')[1]
+
+
+def supported_compiler(output):
+    match = re.search(r"\bmoonc\s+v?(\d+)\.(\d+)\.(\d+)(?:-([\w.-]+))?(?=[+\s]|$)", output)
+    if not match:
+        return False
+    version = tuple(map(int, match.group(1, 2, 3)))
+    if version != (1, 0, 0):
+        return version > (1, 0, 0)
+    if not match[4]:
+        return True
+    rc = re.fullmatch(r"rc\.?(\d+)", match[4])
+    return bool(rc and int(rc[1]) >= 3)
+
+
+def verify_notices():
+    core = Path(os.environ.get("MOON_HOME", Path.home() / ".moon")) / "lib/core"
+    print("Core", read_version(core / "moon.mod"), flush=True)
+    for name in ("LICENSE", "NOTICE"):
+        upstream = (core / name).read_text(encoding="utf-8")
+        bundled = (ROOT / "licenses" / f"core-{name}.txt").read_text(encoding="utf-8")
+        check(upstream == bundled, f"review changed Core {name} before release")
+
+
 def main():
-    run("moon", "version", "--all")
+    compiler = subprocess.check_output(["moon", "version", "--all"], text=True)
+    print(compiler, flush=True)
+    check(supported_compiler(compiler), "MoonAlign release requires moonc >= 1.0.0-rc3")
+    version = read_version(ROOT / "moon.mod")
+    if "--registry" in sys.argv:
+        downstream(None, version)
+        return
+    verify_notices()
     run("moon", "fmt", "--check")
     run("moon", "package")
-    version = next(line for line in (ROOT / "moon.mod").read_text().splitlines()
-                   if line.startswith("version")).split('"')[1]
     packages = list((ROOT / "_build/publish").glob(f"*-{version}.zip"))
     check(len(packages) == 1, "expected one release candidate for this version")
     with TemporaryDirectory(dir=ROOT.parent, prefix="moonalign-release-") as work:
@@ -97,7 +139,8 @@ def main():
                 ["moon", "run", "examples/demo", "--target", target], cwd=work,
                 text=True, encoding="utf-8")
             for marker in ["t=9s   stale", "A=101 B=205", "mean=70%", "estimate=3",
-                           "accepted=1/3 stale=1 absent=1", "row 1 | t=9 expired=true"]:
+                           "accepted=1/3 stale=1 absent=1", "row 1 | t=9 expired=true",
+                           "late B1 at 1000 ms | retry=A1,B2"]:
                 check(marker in demo, f"missing output: {marker}")
             print(demo, flush=True)
         run(sys.executable, "-s", "tools/offline.py", cwd=work)

@@ -13,9 +13,10 @@
 
 ## 从源码运行
 
-当前版本为 0.2.0 源码候选版。安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
+安装 [MoonBit 工具链](https://docs.moonbitlang.com/en/latest/tutorial/tour.html)，使用 `moonc 1.0.0-rc3` 或更新版本。在含有 `moon.mod` 的目录执行以下命令。使用 JS 后端还需 Node.js。版本与实测见 [验证记录](docs/verification.md)。
 
 ```sh
+moon version --all
 moon check --deny-warn
 moon build
 moon test
@@ -23,7 +24,13 @@ moon run examples/demo
 moon run examples/bench --release
 ```
 
-[六组可执行示例](examples/demo/main.mbt) 涵盖传感器关联、成交前行情、故障前 CPU 窗口、实验数据插值、设备覆盖率和跨批次流水线。所有输入均为合成数据。
+[七组可执行示例](examples/demo/main.mbt) 涵盖传感器关联、成交前行情、故障前 CPU 窗口、实验数据插值、设备覆盖率、跨批次流水线和设备时钟校正。所有输入均为合成数据。
+
+### 校时后才发现的迟到记录
+
+设备 A 上报 1 秒，校正 −20 毫秒后是 980 毫秒。系统处理完截至 1000 毫秒的记录后，设备 B 送来 1080 和 1120 毫秒两条数据。B 的时钟快了 80 毫秒，第一条校正后恰好落在已关闭的 1000 毫秒边界。直接按原始时间处理会漏掉这次迟到。
+
+第七个示例先用 `normalize_groups` 校时，整批被 `ClosedThrough(1000)` 拒绝。调用方隔离 B1，重试 B2 和原来的查询，得到 `late B1 at 1000 ms | retry=A1,B2`。迟到行不占用已提交行号。[端到端测试](alignment_pipeline_test.mbt) 还检查了校时导致跨组顺序反转、容差边界和重试结果与离线回放一致。
 
 ## 用自己的 CSV 验证
 
@@ -36,6 +43,8 @@ moon run examples/bench --release
 事件表为 `time,group`，读数表为 `time,group,value`，固定表头可省略。时间需统一单位，组名保留空格，读数为文本。支持 UTF-8 BOM、双引号字段和双引号转义。忽略空行，禁止跨行字段。每表限 1 MiB、10000 条数据，单行限 4096 个 UTF-16 单元。图上同像素标记可能重叠，精确数值见明细。
 
 ## 在自己的程序中使用
+
+若 [Mooncakes](https://mooncakes.io/docs/banana526/moonalign) 已收录 0.2.0，在独立应用目录执行 `moon add banana526/moonalign@0.2.0`，然后使用下方的包配置和示例。使用 CSV 输入时可额外导入 `"banana526/moonalign/csv"`。从本仓库执行 `python tools/verify.py --registry` 可以在独立目录验证注册表安装和两种后端调用。
 
 从源码包直接试用时，参照 [示例包配置](examples/demo/moon.pkg) 在本模块下建立子包。独立工程的接入方式已在 `tools/verify.py` 的 `downstream` 中实测。将本库与应用放在同一空目录的 `lib` 和 `consumer` 两个子目录内，在应用的 `moon.mod` 中声明 `import { "banana526/moonalign@0.2.0" }`。在共同父目录运行 `moon work init lib consumer`，进入应用目录执行 `moon run .`。可参考 [MoonBit 工作区说明](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html#dependency-management)。以下为应用的 `moon.pkg` 和 `main.mbt`。
 

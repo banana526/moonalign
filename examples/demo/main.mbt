@@ -88,6 +88,33 @@ fn conveyor() -> Unit {
 }
 
 ///|
+/// A received timestamp may look fresh until the source clock is corrected.
+fn delayed_device() -> Unit {
+  let clocks : Map[String, @ma.Clock] = Map([])
+  clocks["A"] = { unit: Seconds, offset: -20, }
+  clocks["B"] = { unit: Milliseconds, offset: -80, }
+  let raw = [
+    @ma.key(1, group="A"),
+    @ma.key(1080, group="B"),
+    @ma.key(1120, group="B"),
+  ]
+  let readings = @ma.normalize_groups(raw, clocks, target=Milliseconds).unwrap()
+  let events = [@ma.key(1080, group="A"), @ma.key(1080, group="B")]
+  let s = @ma.stream(tolerance=100)
+  ignore(s.advance([], [readings[0]], through=1000).unwrap())
+  // Quarantine the late row and retry the original queries against fresh data.
+  guard s.advance(events, [readings[1], readings[2]], through=1100)
+    is Err(ClosedThrough(1000)) else {
+    abort("expected a closed watermark")
+  }
+  let accepted = s.advance(events, [readings[2]], through=1100).unwrap()
+  let ids = @ma.project(accepted, ["A1", "B2"]).unwrap()
+  println(
+    "7  Clocks | late B1 at \{readings[1].time} ms | retry=\{ids[0].unwrap()},\{ids[1].unwrap()}",
+  )
+}
+
+///|
 fn main {
   sensors()
   trades()
@@ -95,4 +122,5 @@ fn main {
   lab()
   service()
   conveyor()
+  delayed_device()
 }

@@ -15,6 +15,8 @@ FAULTS = [
      "reveal corrections prematurely"),
     ("scan.mbt", "r.time < k.time || (!exact", "r.time < k.time || (exact",
      "reverse forward exact policy"),
+    ("stream.mbt", "keys[0].time <= t", "keys[0].time < t",
+     "allow late rows exactly on the closed watermark"),
 ]
 
 
