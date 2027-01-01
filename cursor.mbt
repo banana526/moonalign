@@ -17,6 +17,11 @@ priv struct Position {
 
 ///|
 /// Start an independent traversal. The source index may be shared.
+///
+/// Within one group, batch query times must be nondecreasing; different
+/// groups may advance independently. Successful batches scan each right row
+/// at most once per group across calls (amortized O(L+R)); space is O(groups).
+/// Call `rewind(group)` to replay one partition from its beginning.
 pub fn Index::cursor(self : Index, rule~ : Policy = policy()) -> Cursor {
   { source: self, positions: Map([]), rule, }
 }
@@ -37,18 +42,36 @@ pub fn Cursor::last_time(self : Cursor, group : String) -> Int64? {
 }
 
 ///|
-fn advance_position(
-  rows : Array[Record],
-  t : Int64,
-  old : Position?,
-) -> Position {
-  let mut first = 0
-  if old is Some(p) {
-    if t == p.time {
-      return p
-    }
-    first = p.first_after
+priv struct Slot {
+  rows : Array[Record]?
+  mut has : Bool
+  mut time : Int64
+  mut first_equal_or_after : Int32
+  mut first_after : Int32
+}
+
+///|
+fn Slot::new(rows : Array[Record]?, old : Position?) -> Slot {
+  match old {
+    Some(p) =>
+      {
+        rows,
+        has: true,
+        time: p.time,
+        first_equal_or_after: p.first_equal_or_after,
+        first_after: p.first_after,
+      }
+    None =>
+      { rows, has: false, time: 0L, first_equal_or_after: 0, first_after: 0, }
   }
+}
+
+///|
+fn advance_slot(slot : Slot, rows : Array[Record], t : Int64) -> Unit {
+  if slot.has && t == slot.time {
+    return
+  }
+  let mut first = if slot.has { slot.first_after } else { 0 }
   while first < rows.length() && rows[first].time < t {
     first += 1
   }
@@ -56,20 +79,19 @@ fn advance_position(
   while end < rows.length() && rows[end].time == t {
     end += 1
   }
-  { time: t, first_equal_or_after: first, first_after: end, }
+  slot.has = true
+  slot.time = t
+  slot.first_equal_or_after = first
+  slot.first_after = end
 }
 
 ///|
-fn probe_position(
-  rows : Array[Record],
-  pos : Position,
-  rule : Policy,
-) -> Decision {
-  let lo = pos.first_equal_or_after
-  let hi = pos.first_after
+fn probe_slot(rows : Array[Record], slot : Slot, rule : Policy) -> Decision {
+  let lo = slot.first_equal_or_after
+  let hi = slot.first_after
   let prev = if rule.exact { hi - 1 } else { lo - 1 }
   let next = if rule.exact { lo } else { hi }
-  decide(pos.time, at(rows, prev), at(rows, next), rule)
+  decide(slot.time, at(rows, prev), at(rows, next), rule)
 }
 
 ///|
@@ -79,34 +101,43 @@ pub fn Cursor::batch(
   self : Cursor,
   left : Array[Key],
 ) -> Result[Array[Decision], Problem] {
-  let staged : Map[String, Position] = Map([])
+  let staged : Map[String, Slot] = Map([])
   let output = []
   for i, k in left {
-    let old = match staged.get(k.group) {
-      None => self.positions.get(k.group)
-      p => p
+    let slot = match staged.get(k.group) {
+      Some(s) => s
+      None => {
+        let s = Slot::new(
+          self.source.groups.get(k.group),
+          self.positions.get(k.group),
+        )
+        staged[k.group] = s
+        s
+      }
     }
-    if old is Some(p) && k.time < p.time {
-      return Err(Unsorted("cursor", i, p.time, k.time))
+    if slot.has && k.time < slot.time {
+      return Err(Unsorted("cursor", i, slot.time, k.time))
     }
-    match self.source.groups.get(k.group) {
+    match slot.rows {
       Some(rows) => {
-        let pos = advance_position(rows, k.time, old)
-        staged[k.group] = pos
-        output.push(probe_position(rows, pos, self.rule))
+        advance_slot(slot, rows, k.time)
+        output.push(probe_slot(rows, slot, self.rule))
       }
       None => {
-        staged[k.group] = {
-          time: k.time,
-          first_equal_or_after: 0,
-          first_after: 0,
-        }
+        slot.has = true
+        slot.time = k.time
+        slot.first_equal_or_after = 0
+        slot.first_after = 0
         output.push(UnknownGroup)
       }
     }
   }
-  for group, p in staged {
-    self.positions[group] = p
+  for group, slot in staged {
+    self.positions[group] = {
+      time: slot.time,
+      first_equal_or_after: slot.first_equal_or_after,
+      first_after: slot.first_after,
+    }
   }
   Ok(output)
 }

@@ -1,0 +1,5 @@
+import {
+  "banana526/moonalign" @ma,
+}
+
+pkgtype(kind: "executable")

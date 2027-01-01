@@ -19,6 +19,7 @@ priv struct Output {
   matched : Int32
   expired : Int32
   missing : Int32
+  p50 : String?
   p95 : String?
 }
 
@@ -92,6 +93,7 @@ fn run(
     matched: summary.matched,
     expired: summary.too_far,
     missing: summary.no_candidate + summary.unknown_group,
+    p50: summary.p50.map(fn(n) { n.to_string() }),
     p95: summary.p95.map(fn(n) { n.to_string() }),
   }
   ToJson::to_json(output).stringify()

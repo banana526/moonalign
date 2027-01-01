@@ -8,10 +8,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build():
+def build(output=None):
     core = Path(os.environ.get("MOON_HOME", Path.home() / ".moon")) / "lib/core"
     sources = [ROOT / "LICENSE", ROOT / "THIRD_PARTY.md", core / "moon.mod",
                core / "LICENSE", core / "NOTICE"]
+    for path in sources:
+        if not path.is_file():
+            raise ValueError(f"Missing required license or notice file: {path}")
     notices = "\n\n".join(f"--- {p.name} ---\n{p.read_text(encoding='utf-8')}" for p in sources)
     subprocess.run(["moon", "build", "examples/offline", "--release",
                     "--target", "js", "--deny-warn"], cwd=ROOT, check=True)
@@ -25,9 +28,11 @@ def build():
                    "MIT License", "NOTICE ---", "Version 2.0"]:
         if marker not in page:
             raise ValueError(f"Missing {marker}")
-    output = ROOT / "_build/MoonAlign.html"
+    output = Path(output) if output is not None else ROOT / "_build/MoonAlign.html"
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(page, encoding="utf-8")
     print(output)
+    return output
 
 
 if __name__ == "__main__":

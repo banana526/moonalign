@@ -60,6 +60,12 @@ fn changes(records : Array[Change]) -> Array[Change] {
 
 ///|
 /// Build from unsorted revisions, without changing the original sequence.
+///
+/// A revision is usable at cutoff `t` only when both `event.time` and
+/// `published` are usable (`<= t`, or `< t` when `inclusive=false`). Tie
+/// breaking takes the largest event time, then publication time, then
+/// original row. Build is O(R log R), query is O(log R), space is O(R).
+/// The original array is not reordered; revision rows index payload arrays.
 pub fn history(records : Array[Revision]) -> History {
   let buckets : Map[String, Array[Change]] = Map([])
   for i, r in records {

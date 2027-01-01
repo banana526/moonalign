@@ -5,65 +5,149 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>MoonAlign · 时间对齐实验台</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#142d3c;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;--teal:#00786b;--blue:#2856ae;--dim:#516674;--line:#dce4e8}
-header{background:#102d3d;color:white}header>div,main,footer{width:min(1320px,94%);margin:auto}
-header>div,.bar,.cap,.actions,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header>div{height:64px}header strong{font:700 21px system-ui;letter-spacing:-.6px}header svg{vertical-align:middle;margin-right:8px}
-header small{color:#b5d2d9}header small:before{content:"●";color:#52d3a8;margin-right:7px}
-.bar{margin:26px 0 20px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:.4px}h2{font-size:16px}p,small,.legend{color:var(--dim);font-size:13px}
-button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #c9d6dc;border-radius:7px;padding:7px 12px}
-button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #60bff0;outline-offset:2px}
-.layout{display:grid;grid-template-columns:minmax(305px,30%) minmax(0,1fr);gap:20px;align-items:start}
-section,aside{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 7px #0b3b5105}
-aside{padding:19px}.cap{margin:16px 0 6px}.cap label{font-weight:650}
-textarea{resize:vertical;width:100%;min-height:112px;background:#f7fafb;font:14px/1.55 Consolas,monospace;display:block;tab-size:2}
-.mini{padding:2px 9px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.grid select,.grid input{display:block;width:100%;margin-top:5px}
-.check{display:flex;gap:6px;margin:13px 0;align-items:center}.check input{accent-color:var(--teal)}#go{background:var(--teal);color:white;width:100%;font-weight:600;border:0;padding:10px}#go:hover{background:#006357}
-#err{color:#ab3c22;font-weight:600;margin-top:8px}#err:empty{display:none}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:15px 12px;margin-bottom:16px}
-.stats div{border-right:1px solid var(--line);padding-left:12px;min-width:0}.stats div:last-child{border:0}
-.stats b{font:650 26px/1.4 system-ui;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.stats div:first-child b{color:var(--teal)}
-.stats b.long{font-size:14px}
-.plot{padding:16px 20px;margin-bottom:16px}.plot .cap{margin:0}.legend{font-size:12px;flex-wrap:wrap;justify-content:flex-start}
-#chart{width:100%;display:block;height:155px}#note{background:#f1f7f8;padding:9px 12px;border-radius:6px;color:#304c59;overflow-wrap:anywhere}
-.results{overflow:hidden}.results .cap{padding:12px 18px;margin:0;flex-wrap:wrap}.actions{gap:7px;flex-wrap:wrap}
-.wrap{overflow:auto;max-height:320px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
-td,th{padding:9px 12px;border-top:1px solid #e7edef;white-space:nowrap;max-width:197px;overflow:hidden;text-overflow:ellipsis}
-th{position:sticky;top:0;background:#f5f8fa;color:#496170;font-size:12px;font-weight:500}
-tbody tr{cursor:pointer}tbody tr:hover{background:#f2fafa}tr.selected{background:#e7f5f2;box-shadow:inset 3px 0 var(--teal)}
-.ok{color:#007263}.stale{color:#a74c0e}.muted{color:var(--dim)}
-footer{margin:20px auto 35px;color:var(--dim);font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:15px;max-height:350px;overflow:auto}
-#pager{padding:8px 16px;display:flex;align-items:center;justify-content:flex-end;gap:9px}button:disabled{opacity:.45;cursor:default}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border:0}.bar{margin-top:15px}h1{font-size:22px}header small{font-size:11px}.plot{padding:12px}.plot .cap{flex-wrap:wrap}textarea{min-height:88px}.actions select{max-width:100%}header strong{font-size:18px}}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f5;color:#142d3c;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;--teal:#00786b;--teal-dark:#005e54;--blue:#2856ae;--amber:#a85b0a;--dim:#516674;--line:#d7e2e7;--soft:#f5f9fa}
+header{background:#0d2b3a;color:white;border-bottom:3px solid #2b9b8b}
+header>div,main,footer{width:min(1360px,94%);margin:auto}
+header>div{min-height:68px;padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header strong{font:700 22px system-ui;letter-spacing:-.5px}
+header .brand{display:flex;align-items:center;gap:10px}
+header small{color:#b9d6dd;font-size:12px}
+header small:before{content:"●";color:#52d3a8;margin-right:6px}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:.2px}
+h2{font-size:15px}
+p,small,.legend{color:var(--dim);font-size:12.5px}
+.bar{padding:22px 0 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bar p{margin-top:4px}
+.actions,.cap,.legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(315px,31%) minmax(0,1fr);gap:18px;align-items:start;padding-bottom:8px}
+section,aside{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px #0b3b5108}
+aside{padding:17px}
+.cap{justify-content:space-between;margin:13px 0 6px}
+.cap:first-child{margin-top:0}
+.cap label,.cap h2{font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #bfd0d8;border-radius:7px;padding:7px 10px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #60bff0;outline-offset:2px}
+textarea{resize:vertical;width:100%;min-height:104px;background:#f8fbfc;font:13px/1.55 Consolas,monospace;display:block;tab-size:2}
+.mini{padding:3px 9px;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.grid select,.grid input{display:block;width:100%;margin-top:5px}
+.check{display:flex;gap:7px;margin:13px 0;align-items:center}
+.check input{accent-color:var(--teal)}
+#go{background:var(--teal);color:white;width:100%;font-weight:650;border:0;padding:10px;margin-top:4px}
+#go:hover{background:var(--teal-dark)}
+#err{color:#a13a21;font-weight:650;margin-top:8px}
+#err:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:14px 8px;margin-bottom:15px}
+.stats div{border-right:1px solid var(--line);padding:0 10px;min-width:0}
+.stats div:last-child{border:0}
+.stats small{display:block;white-space:nowrap}
+.stats b{font:650 20px/1.35 system-ui;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stats div:first-child b{color:var(--teal)}
+.plot{padding:15px 18px;margin-bottom:15px}
+.plot .cap{margin:0 0 8px}
+.legend{font-size:12px;justify-content:flex-start}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:4px;vertical-align:middle}
+#chart{width:100%;display:block;height:160px}
+#note{background:#eef6f7;padding:9px 11px;border-radius:6px;color:#304c59;overflow-wrap:anywhere;margin-top:4px}
+.results{overflow:hidden}
+.results .cap{padding:12px 16px;margin:0}
+.wrap{overflow:auto;max-height:330px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-top:1px solid #e7edef;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:#f4f8fa;color:#496170;font-size:12px;font-weight:550;z-index:1}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f2fafa}
+tr.selected{background:#e7f5f2;box-shadow:inset 3px 0 var(--teal)}
+.ok{color:#006b5c}
+.stale{color:#9a4a0c}
+.muted{color:var(--dim)}
+#pager{padding:8px 14px;display:flex;align-items:center;justify-content:flex-end;gap:9px}
+#pager small{margin-right:auto}
+footer{padding:18px 0 34px;color:var(--dim);font-size:12px}
+footer details{background:#ffffffa8;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;max-height:330px;overflow:auto}
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.guide article{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.guide strong{display:block;font-size:13px;color:#183d4f;margin-bottom:2px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(3,1fr);row-gap:10px}.stats div:nth-child(3){border-right:0}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.guide{grid-template-columns:1fr}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-right:1px solid var(--line)}.stats div:nth-child(even){border-right:0}.grid{grid-template-columns:1fr}header strong{font-size:19px}}
 </style>
-<header><div><strong><svg width="31" height="26" viewBox="0 0 31 26" aria-hidden="true"><path d="M1 6h29M1 20h29M9 6l13 14" fill="none" stroke="#7ecece" stroke-width="2"/><circle cx="9" cy="6" r="5" fill="#56dbb9"/><circle cx="22" cy="20" r="5" fill="white"/></svg>MoonAlign</strong><small>本机离线计算 · MoonBit</small></div></header>
+<header><div>
+  <div class="brand"><svg width="32" height="27" viewBox="0 0 31 26" aria-hidden="true"><path d="M1 6h29M1 20h29M9 6l13 14" fill="none" stroke="#7ecece" stroke-width="2"/><circle cx="9" cy="6" r="5" fill="#56dbb9"/><circle cx="22" cy="20" r="5" fill="white"/></svg><strong>MoonAlign</strong></div>
+  <small>纯 MoonBit 分组 as-of 关联 · 本机离线计算</small>
+</div></header>
 <main>
-<div class="bar"><div><h1>时间对齐实验台</h1><p>给每个事件找到同组读数，查看时间差和未匹配原因。</p></div>
-<div class="actions"><select id="example" aria-label="示例"><option>温湿度传感器</option><option>成交前报价</option><option>实验室采样</option></select><button id="reset">载入示例</button></div></div>
+<div class="bar">
+  <div><h1>时间对齐实验台</h1><p>给每个事件找到同组读数，查看匹配关系、时间差与未匹配原因。</p></div>
+  <div class="actions">
+    <select id="example" aria-label="示例"><option>温湿度传感器</option><option>成交前报价</option><option>实验室采样</option></select>
+    <button id="reset">恢复默认示例</button>
+  </div>
+</div>
+<div class="guide">
+  <article><strong>1 · 准备两张表</strong>事件表 time,group；读数表 time,group,value。可粘贴或导入 CSV。</article>
+  <article><strong>2 · 选择匹配规则</strong>向后、向前或最近邻，设定容差与是否允许同刻。</article>
+  <article><strong>3 · 核对与导出</strong>点击结果行查看时间轴，导出 JSON 或带公式防护的 CSV。</article>
+</div>
 <div class="layout">
-<aside><h2>输入数据</h2><p>两表用同一时间单位。粘贴 CSV 或导入文件。</p>
-<div class="cap"><label for="left">事件表</label><button class="mini" data-for="left">导入 CSV</button></div>
-<textarea id="left" rows="5" spellcheck="false"></textarea><small>整数时间，组名</small>
-<div class="cap"><label for="right">读数表</label><button class="mini" data-for="right">导入 CSV</button></div>
-<textarea id="right" rows="5" spellcheck="false"></textarea><small>整数时间，组名，读数</small>
-<div class="grid"><label>匹配方向<select id="mode"><option value="past">向过去找</option><option value="next">向未来找</option><option value="near">最近时间</option></select></label>
-<label>最大时间差<input type="text" id="limit" inputmode="numeric" placeholder="留空不限"></label></div>
-<label class="check"><input type="checkbox" id="exact">允许时间完全相同</label>
-<button id="go">计算匹配</button><div id="err" role="alert"></div>
-<p style="margin-top:10px">每表最多 1 万行、1 MiB，UTF-8 编码。空组名表示默认组。每条记录占一行。</p></aside>
+<aside>
+  <h2>输入数据</h2>
+  <p>两表使用同一时间单位；整数时间支持完整 64 位范围。</p>
+  <div class="cap"><label for="left">事件表（time,group）</label><button class="mini" data-for="left">导入 CSV</button></div>
+  <textarea id="left" rows="5" spellcheck="false"></textarea>
+  <div class="cap"><label for="right">读数表（time,group,value）</label><button class="mini" data-for="right">导入 CSV</button></div>
+  <textarea id="right" rows="5" spellcheck="false"></textarea>
+  <div class="grid">
+    <label>匹配方向<select id="mode"><option value="past">向过去找</option><option value="next">向未来找</option><option value="near">最近时间</option></select></label>
+    <label>最大时间差<input type="text" id="limit" inputmode="numeric" placeholder="留空不限"></label>
+  </div>
+  <label class="check"><input type="checkbox" id="exact">允许时间完全相同</label>
+  <button id="go">计算匹配</button>
+  <div id="err" role="alert"></div>
+  <p style="margin-top:10px">每表最多 1 万行、1 MiB，UTF-8 编码；空组名表示默认组；单行记录，不支持跨行字段。</p>
+</aside>
 <div style="min-width:0">
-<section class="stats" aria-live="polite">
-<div><small>匹配率</small><b id="rate">—</b></div>
-<div><small>已匹配 / 总数</small><b id="hits">—</b></div>
-<div><small>超过容差</small><b id="late">—</b></div>
-<div><small>时间差 P95</small><b id="p95">—</b></div>
-</section>
-<section class="plot"><div class="cap"><h2>时间轴</h2><div class="legend"><span style="color:#2856ae">◆ 事件</span><span class="ok">● 读数</span><span>阴影为允许区间</span></div></div>
-<svg id="chart" role="img" aria-label="选中事件及同组候选时间轴"></svg><p id="note">选中一行查看详情。</p></section>
-<section class="results"><div class="cap"><h2>匹配明细</h2><div class="actions"><select id="filter" class="mini" aria-label="筛选"><option value="all">全部事件</option><option value="fail">仅未匹配</option><option value="ok">仅已匹配</option></select><button id="download" class="mini">导出全部 JSON</button></div></div>
-<div class="wrap"><table><thead><tr><th>事件时间</th><th>组名</th><th>候选时间</th><th>时间差</th><th>可用读数</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="pager"><small id="count"></small><button id="prev" class="mini">上一页</button><button id="next" class="mini">下一页</button></div>
-</section></div></div>
+  <section class="stats" aria-live="polite">
+    <div><small>成功率</small><b id="rate">—</b></div>
+    <div><small>已匹配 / 总数</small><b id="hits">—</b></div>
+    <div><small>过期率</small><b id="late">—</b></div>
+    <div><small>缺失率</small><b id="missing">—</b></div>
+    <div><small>时间差 P50</small><b id="p50">—</b></div>
+    <div><small>时间差 P95</small><b id="p95">—</b></div>
+  </section>
+  <section class="plot">
+    <div class="cap">
+      <h2>同组时间轴</h2>
+      <div class="legend">
+        <span><i style="background:#2856ae"></i>事件</span>
+        <span><i style="background:#00786b;border-radius:50%"></i>历史读数</span>
+        <span><i style="border:2px solid #a85b0a;border-radius:50%"></i>未来读数</span>
+        <span><i style="background:#d7ede8"></i>容差区间</span>
+      </div>
+    </div>
+    <svg id="chart" role="img" aria-label="选中事件及同组候选时间轴"></svg>
+    <p id="note">选中一行查看详情。</p>
+  </section>
+  <section class="results">
+    <div class="cap">
+      <h2>匹配明细</h2>
+      <div class="actions">
+        <select id="filter" class="mini" aria-label="筛选"><option value="all">全部事件</option><option value="fail">仅未匹配</option><option value="ok">仅已匹配</option></select>
+        <button id="download" class="mini">导出 JSON</button>
+        <button id="downloadCsv" class="mini">导出 CSV</button>
+      </div>
+    </div>
+    <div class="wrap"><table><thead><tr><th>事件时间</th><th>组名</th><th>候选时间</th><th>时间差</th><th>可用读数</th><th>结果</th><th>读数行</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="pager"><small id="count"></small><button id="prev" class="mini">上一页</button><button id="next" class="mini">下一页</button></div>
+  </section>
+</div>
+</div>
 </main>
 <footer><details><summary>MoonAlign · 开源许可及第三方声明</summary><pre><!--NOTICES--></pre></details></footer>
 <!--ENGINE-->
@@ -77,15 +161,16 @@ const samples=[
  ["0,光谱\n2,光谱\n5,光谱\n7,光谱\n9,光谱","1,光谱,0.25\n3,光谱,0.61\n8,光谱,0.74","near","2",true]
 ];
 const labels={ok:"已匹配",stale:"超出容差",group:"无此分组",direction:"无合适候选"};
-let data=null, filtered=[], page=0, chosen=null;
+let data=null,filtered=[],page=0,chosen=null;
 const size=50;
+function pct(n,total){return total?((n*100/total).toFixed(2)+"%（"+n+" 条）"):"0.00%（0 条）"}
 function clear(message){
   data=chosen=null;filtered=[];page=0;
-  for(const id of ["hits","late","rate","p95"])$(id).textContent="—";
+  for(const id of ["hits","late","missing","rate","p50","p95"])$(id).textContent="—";
   $("rows").replaceChildren();$("chart").replaceChildren();
   $("err").textContent=message;$("count").textContent="";
   $("note").textContent=message?"请修正数据后重新计算。":"输入已修改，请重新计算。";
-  $("download").disabled=$("next").disabled=$("prev").disabled=true;
+  $("download").disabled=$("downloadCsv").disabled=$("next").disabled=$("prev").disabled=true;
 }
 function run(){
   clear("");
@@ -94,12 +179,14 @@ function run(){
     const answer=window.moonAlign($("left").value,$("right").value,$("mode").value,$("exact").checked,$("limit").value);
     if(!answer.startsWith("{"))return clear(answer);
     data=JSON.parse(answer);
-    $("rate").textContent=Number((data.matched*100/data.rows.length).toFixed(2))+"%";
-    $("hits").textContent=data.matched+" / "+data.rows.length;
-    $("hits").classList.toggle("long",$("hits").textContent.length>8);
-    $("late").textContent=data.expired;$("p95").textContent=data.p95??"—";
-    $("p95").classList.toggle("long",$("p95").textContent.length>8);
-    $("download").disabled=false;
+    const total=data.rows.length;
+    $("rate").textContent=total?Number((data.matched*100/total).toFixed(2))+"%":"—";
+    $("hits").textContent=data.matched+" / "+total;
+    $("late").textContent=pct(data.expired,total);
+    $("missing").textContent=pct(data.missing,total);
+    $("p50").textContent=data.p50??"—";
+    $("p95").textContent=data.p95??"—";
+    $("download").disabled=$("downloadCsv").disabled=false;
     applyFilter();
   }catch(e){clear("计算失败，请检查浏览器是否支持 BigInt，或重新生成页面。");console.error(e)}
 }
@@ -117,9 +204,10 @@ function render(){
   $("count").textContent=filtered.length? (page*size+1)+"–"+(page*size+part.length)+" / "+filtered.length:"无符合条件的事件";
   for(const r of part){
     const tr=document.createElement("tr");tr.tabIndex=0;
-    const fields=[r.time,r.group||"默认",r.observed??"—",r.gap??"—",r.status==="ok"?(data.values[r.candidate]||"（空值）"):"—",labels[r.status]];
+    const value=r.status==="ok"?(data.values[r.candidate]??"（空值）"):"—";
+    const fields=[r.time,r.group||"默认",r.observed??"—",r.gap??"—",value,labels[r.status],r.candidate==null?"—":String(r.candidate)];
     for(const val of fields){const td=tr.insertCell();td.textContent=val;td.title=val}
-    tr.lastChild.className=r.status;
+    tr.lastChild.className="muted";tr.cells[5].className=r.status;
     tr.onclick=()=>{for(const t of $("rows").children)t.classList.toggle("selected",t===tr);chosen=r;draw()};
     tr.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();tr.click()}};
     $("rows").append(tr)
@@ -130,7 +218,7 @@ function render(){
 function draw(){
   const r=chosen;if(!r)return;
   const root=$("chart");root.replaceChildren();
-  const w=Math.max(245,root.clientWidth),L=55,R=w-24;
+  const w=Math.max(245,root.clientWidth),L=58,R=w-24;
   const node=(tag,attr,text)=>{
     const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const [k,v] of Object.entries(attr))n.setAttribute(k,String(v));
@@ -146,30 +234,41 @@ function draw(){
   for(const t of events.concat(reads)){if(t<a)a=t;if(t>b)b=t}
   if(a===b){a-=1n;b+=1n}
   const X=t=>L+(R-L)*Number(((t<a?a:t>b?b:t)-a)*1000000n/(b-a))/1e6;
-  const tol=$("limit").value.trim()===""?b-a:BigInt($("limit").value);
+  const tol=$("limit").value.trim()===""?b-a:BigInt($("limit").value.trim());
   const m=$("mode").value,x=X(tick),start=X(m==="next"?tick:tick-tol),end=X(m==="past"?tick:tick+tol);
-  node("rect",{x:start-1,y:20,width:end-start+2,height:101,fill:"#e1f3ef",rx:3});
+  node("rect",{x:start-1,y:20,width:Math.max(2,end-start+2),height:101,fill:"#e1f3ef",rx:3});
   for(const [y,name] of [[44,"事件"],[103,"读数"]]){
     text(0,y+4,name);line(L,y,R,y,"#b6cbd1");
   }
-  text(L,144,String(a));text(R,144,String(b),"end");
-  for(const [points,y,c] of [[events,44,"#2856ae"],[reads,103,"#00786b"]]){
-    for(const pos of new Set(points.map(t=>Math.round(X(t))))){
-      if(y===44)node("rect",{x:pos-3,y:y-3,width:6,height:6,fill:c,transform:"rotate(45 "+pos+" "+y+")"});
-      else node("circle",{cx:pos,cy:y,r:3.6,fill:c})
+  text(L,148,String(a));text(R,148,String(b),"end");
+  const past=reads.filter(t=>t<=tick),future=reads.filter(t=>t>tick);
+  const drawReads=(points,color,filled)=>{
+    const counts=new Map();
+    for(const t of points){const pos=Math.round(X(t));counts.set(pos,(counts.get(pos)||0)+1)}
+    for(const [pos,count] of counts){
+      const radius=3.5+Math.min(3,(count-1)*1.1);
+      const c=node("circle",{cx:pos,cy:103,r:radius,fill:filled?color:"white",stroke:color,"stroke-width":filled?0:2});
+      const title=document.createElementNS("http://www.w3.org/2000/svg","title");
+      title.textContent=count>1?("同刻读数 "+count+" 条"):"读数";
+      c.append(title)
     }
-  }
-  const mark=r.status==="stale"?"#b45c11":"#00786b";
-  if(r.observed!=null){
-    const xo=X(BigInt(r.observed));
+  };
+  drawReads(past,"#00786b",true);drawReads(future,"#a85b0a",false);
+  for(const pos of new Set(events.map(t=>Math.round(X(t)))))node("rect",{x:pos-3,y:41,width:6,height:6,fill:"#2856ae",transform:"rotate(45 "+pos+" 44)"});
+  const observed=r.observed==null?null:BigInt(r.observed);
+  const isFuture=observed!=null&&observed>tick;
+  const mark=r.status==="stale"?"#a85b0a":isFuture?"#a85b0a":"#00786b";
+  if(observed!=null){
+    const xo=X(observed);
     line(x,44,xo,103,mark,2).setAttribute("stroke-dasharray","4 3");
-    node("circle",{cx:xo,cy:103,r:6,fill:mark,stroke:"white","stroke-width":2})
+    node("circle",{cx:xo,cy:103,r:6,fill:mark,stroke:"white","stroke-width":2});
   }
   node("rect",{x:x-6,y:38,width:12,height:12,fill:"#2856ae",stroke:"white","stroke-width":2,transform:"rotate(45 "+x+" 44)"});
   text(Math.max((r.time.length*4)+5,Math.min(w-(r.time.length*4)-5,x)),14,"t="+r.time,"middle","#2856ae");
   const reason={
-    group:"读数表没有这个组。",direction:"该组没有符合当前方向和同刻设置的读数。",
-    ok:"采用读数表第 "+(r.candidate+1)+" 条，时间差 "+r.gap+"。",
+    group:"读数表没有这个组。",
+    direction:"该组没有符合当前方向和同刻设置的读数。",
+    ok:"采用读数表第 "+(r.candidate+1)+" 条（行 "+r.candidate+"），时间差 "+r.gap+"。"+(isFuture?" 该候选来自未来读数。":""),
     stale:"候选时间差 "+r.gap+" 超过容差 "+$("limit").value.trim()+"，不采用读数。"
   };
   $("note").textContent=(r.group||"默认")+" 组 · "+reason[r.status]+" 点击明细行切换事件。"
@@ -178,6 +277,24 @@ function load(){
   const [a,b,m,l,e]=samples[$("example").selectedIndex];
   $("left").value="time,group\n"+a;$("right").value="time,group,value\n"+b;
   $("mode").value=m;$("limit").value=l;$("exact").checked=e;$("filter").value="all";run();
+}
+function csvCell(value,text=false){
+  let s=value==null?"":String(value);
+  if(text&&/^[=+\-@\t\r]/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"'
+}
+function exportCsv(){
+  if(!data)return;
+  const lines=[["事件时间","组名","候选行(0起)","候选时间","时间差","可用读数","结果"].map(v=>csvCell(v,false)).join(",")];
+  for(const r of data.rows){
+    const value=r.status==="ok"?(data.values[r.candidate]??""):"";
+    lines.push([
+      csvCell(r.time,false),csvCell(r.group,true),csvCell(r.candidate==null?"":r.candidate,false),
+      csvCell(r.observed??"",false),csvCell(r.gap??"",false),csvCell(value,true),csvCell(labels[r.status],false)
+    ].join(","))
+  }
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="moonalign.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 $("reset").onclick=load;$("example").onchange=load;$("go").onclick=run;$("filter").onchange=applyFilter;
 $("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};
@@ -202,6 +319,7 @@ $("download").onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
   const a=document.createElement("a");a.href=url;a.download="moonalign.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
 };
+$("downloadCsv").onclick=exportCsv;
 window.addEventListener("resize",draw);load();
 })();
 </script>

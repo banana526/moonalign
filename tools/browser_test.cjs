@@ -48,6 +48,46 @@ async function test(){
     assert.equal(out.events[0].time,'-9223372036854775808');
     assert.equal(out.events[0].gap,'18446744073709551615');
     assert.equal(out.readings[out.events[0].candidate].value,'<b>literal</b>');
+    await page.fill('#left','9007199254740992,g\n9007199254740993,g');
+    await page.fill('#right','9007199254740992,g,old\n9007199254740993,g,first\n9007199254740993,g,second');
+    await page.fill('#limit','');
+    await page.selectOption('#mode','past');
+    await page.check('#exact');
+    await page.click('#go');
+    assert.equal(await txt('hits'),'2 / 2');
+    const adjacentDownload=page.waitForEvent('download');
+    await page.click('#download');
+    const adjacent=JSON.parse(fs.readFileSync(await (await adjacentDownload).path(),'utf8'));
+    assert.deepEqual(adjacent.events.map(e=>[e.time,e.status,e.candidate,e.observed,e.gap]),[
+      ['9007199254740992','ok',0,'9007199254740992','0'],
+      ['9007199254740993','ok',2,'9007199254740993','0']
+    ]);
+    assert.deepEqual(adjacent.readings.map(r=>[r.group,r.time,r.value]),[
+      ['g','9007199254740992','old'],
+      ['g','9007199254740993','first'],
+      ['g','9007199254740993','second']
+    ]);
+    assert.equal(await txt('rate'),'100%');
+    assert.match(await txt('late'),/^0\.00%/);
+    assert.match(await txt('missing'),/^0\.00%/);
+    assert.equal(await txt('p50'),'0');
+    const csvDownload=page.waitForEvent('download');
+    await page.click('#downloadCsv');
+    const csv=fs.readFileSync(await (await csvDownload).path(),'utf8');
+    assert.equal(csv.charCodeAt(0),0xFEFF);
+    // JSON keeps the complete input. CSV has only one selected reading per event.
+    assert.deepEqual(csv.trimEnd().split('\r\n').slice(1),[
+      '"9007199254740992","g","0","9007199254740992","0","old","已匹配"',
+      '"9007199254740993","g","2","9007199254740993","0","second","已匹配"'
+    ]);
+    await page.fill('#left','1,a\n2,=cmd');
+    await page.fill('#right','1,a,=SUM(A1:A9)\n2,=cmd,ok');
+    await page.click('#go');
+    const csvFormula=page.waitForEvent('download');
+    await page.click('#downloadCsv');
+    const formulaCsv=fs.readFileSync(await (await csvFormula).path(),'utf8');
+    assert.ok(formulaCsv.includes("'=SUM(A1:A9)")&&formulaCsv.includes("'=cmd"));
+    assert.match(await page.locator('.legend').textContent(),/未来读数/);
     await page.fill('#right','1,a,10\nx,a,20');
     await page.click('#go');
     assert.match(await txt('err'),/第 2 行/);
@@ -65,7 +105,7 @@ async function test(){
       assert.ok((await page.locator('footer pre').textContent()).includes(term));
     }
     assert.deepEqual(errors,[]);
-    console.log('Offline browser: examples, modes, CSV import, BigInt, literal text, JSON export, invalid rows, pagination, mobile layout, licenses passed.');
+    console.log('Offline browser: examples, modes, CSV import, BigInt, literal text, JSON/CSV export, formula guard, invalid rows, pagination, mobile layout, licenses passed.');
   }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

@@ -43,3 +43,17 @@ test "time and tolerance preserve full integer domains" {
     assert_true(@csv.tolerance(s) is Err(_))
   }
 }
+
+///|
+test "csv preserves adjacent 2^53 timestamps and duplicate rows" {
+  let t = @csv.parse(
+    "9007199254740992,a,1\n9007199254740993,a,2\n9007199254740993,a,3",
+    readings=true,
+  ).unwrap()
+  assert_true(
+    t.keys.map(fn(k) { k.time }) ==
+    [9007199254740992L, 9007199254740993L, 9007199254740993L],
+  )
+  assert_true(t.keys[1].group == "a" && t.keys[2].group == "a")
+  assert_true(t.values == ["1", "2", "3"])
+}

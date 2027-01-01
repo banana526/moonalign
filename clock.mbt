@@ -89,6 +89,11 @@ fn convert_tick(
 
 ///|
 /// Convert one homogeneous source and preserve group and row identity.
+///
+/// `rounding=Reject` returns `PrecisionLoss` on lossy division; `Floor` and
+/// `Ceiling` are mathematical rounding around the epoch. `offset` is added in
+/// destination ticks after scaling. Errors report the original input row
+/// index and leave the caller's input array unchanged. Time O(L), space O(L).
 pub fn normalize(
   keys : Array[Key],
   source~ : Tick,

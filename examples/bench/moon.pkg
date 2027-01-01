@@ -1,5 +1,6 @@
 import {
   "moonbitlang/core/bench" @timer,
+  "moonbitlang/core/env",
   "banana526/moonalign" @ma,
 }
 

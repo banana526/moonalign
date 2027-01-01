@@ -26,9 +26,11 @@ def inspect_source(package):
                 "licenses/core-LICENSE.txt", "licenses/core-NOTICE.txt",
                 "examples/demo/main.mbt", "tools/differential.py", "tools/verify.py"}
     required.update({"tools/preview.html", "tools/browser_test.cjs", "tools/offline.py", "tools/mutations.py",
-                     "docs/design.md", "docs/verification.md", "CHANGELOG.md"})
+                     "tools/pages.py", "docs/design.md", "docs/verification.md", "docs/ecosystem.md",
+                     "docs/api-guide.md", "docs/github-pages.md", "docs/review-report.md", "CHANGELOG.md"})
     for folder in [ROOT, ROOT/"csv", ROOT/"examples/demo", ROOT/"examples/bench",
-                   ROOT/"examples/offline"]:
+                   ROOT/"examples/offline", ROOT/"examples/iot", ROOT/"examples/market",
+                   ROOT/"examples/ops"]:
         required.update(f.relative_to(ROOT).as_posix() for f in folder.iterdir()
                         if f.suffix in {".mbt", ".mbti", ".pkg"})
     allowed = {".mbt", ".mbti", ".md", ".pkg", ".mod", ".py"}
@@ -143,7 +145,25 @@ def main():
                            "late B1 at 1000 ms | retry=A1,B2"]:
                 check(marker in demo, f"missing output: {marker}")
             print(demo, flush=True)
+            cases = {
+                "examples/iot": ["late corrected 1000 ms -> ClosedThrough(1000)", "coverage 2/6"],
+                "examples/market": ["normal Backward=2 normal Nearest=3", "history row 0"],
+                "examples/ops": ["stream == scan == index: true", "count=2 skipped=1 mean=70"],
+            }
+            for package, markers in cases.items():
+                output = subprocess.check_output(
+                    ["moon", "run", package, "--target", target], cwd=work,
+                    text=True, encoding="utf-8")
+                for marker in markers:
+                    check(marker in output, f"missing {package} output: {marker}")
+                print(output, flush=True)
         run(sys.executable, "-s", "tools/offline.py", cwd=work)
+        run(sys.executable, "-s", "tools/pages.py", cwd=work)
+        site = Path(work) / "_build/site/index.html"
+        check(site.is_file(), "static site was not generated")
+        page_text = site.read_text(encoding="utf-8")
+        for marker in ["Apache License", "MIT License", "NOTICE ---", "globalThis.moonAlign"]:
+            check(marker in page_text, f"static site missing {marker}")
         if "--browser" in sys.argv:
             run("node", "tools/browser_test.cjs", cwd=work)
         if "--oracle" in sys.argv:

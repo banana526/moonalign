@@ -31,6 +31,11 @@ fn validate_order(
 /// Expected O(L+R) time. Both inputs must be globally sorted by time.
 /// Store row numbers, not candidate objects. -1 denotes an observed group
 /// with no eligible row yet. A missing map entry denotes an unknown group.
+///
+/// Returns `Err(Unsorted(side, row, previous, current))` before producing any
+/// partial result when either side regresses. Space is O(L) for the result
+/// (and one predecessor row array for `Nearest`). Use `index` when the right
+/// table is unordered or queries repeat arbitrarily.
 pub fn scan(
   left : Array[Key],
   right : Array[Key],

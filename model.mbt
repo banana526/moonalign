@@ -1,5 +1,10 @@
 ///|
 /// A timestamp and equality key. Use one clock unit for all inputs.
+///
+/// `time` is a signed 64-bit tick count; `group` is an exact string key
+/// (empty string is a valid default timeline). Matching only compares keys
+/// with the same group. Time units are chosen by the caller; calendar and
+/// timezone conversion belong upstream in `normalize` / `normalize_groups`.
 #derive(Eq, Debug)
 pub(all) struct Key {
   time : Int64
@@ -32,6 +37,12 @@ pub(all) struct Policy {
 
 ///|
 /// Tolerance is inclusive and expressed in timestamp ticks.
+///
+/// `Backward` chooses the latest eligible record not after the query time,
+/// `Forward` the earliest not before it, and `Nearest` resolves equal
+/// distance toward the past. `exact=false` excludes the whole equal-time run.
+/// `tolerance=None` is unlimited; `Some(limit)` classifies farther candidates
+/// as `TooFar` while retaining the candidate for diagnostics.
 pub fn policy(
   direction~ : Direction = Backward,
   exact~ : Bool = true,

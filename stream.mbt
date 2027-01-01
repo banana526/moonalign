@@ -10,6 +10,13 @@ struct Stream {
 
 ///|
 /// Create a causal stream; future and nearest lookups require a complete index.
+///
+/// A stream is backward-only and retains one latest committed right record
+/// per observed group, so space is O(groups) regardless of duration. Each
+/// `advance` covers `(previous watermark, through]`; batches must be globally
+/// sorted and cannot add records at or below the closed watermark. Right row
+/// numbers accumulate over accepted right rows and must be rebuilt before
+/// exceeding Int32.
 pub fn stream(exact~ : Bool = true, tolerance? : UInt64) -> Stream {
   { latest: Map([]), rule: policy(exact~, tolerance?), closed: None, count: 0, }
 }

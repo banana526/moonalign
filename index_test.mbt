@@ -44,3 +44,23 @@ test "candidate rejection reasons" {
     Some(0),
   )
 }
+
+///|
+test "sorted index fast path matches duplicate nearest semantics" {
+  let sorted = [@moonalign.key(1), @moonalign.key(1), @moonalign.key(2)]
+  let ix = @moonalign.index(sorted)
+  let at = @moonalign.key(1)
+  assert_true(
+    ix.lookup(at, rule=@moonalign.policy(direction=Nearest)).row() == Some(1),
+  )
+  assert_true(
+    ix.lookup(at, rule=@moonalign.policy(direction=Nearest, exact=false)).row() ==
+    Some(2),
+  )
+  assert_true(
+    ix.lookup(at, rule=@moonalign.policy(direction=Backward)).row() == Some(1),
+  )
+  assert_true(
+    ix.lookup(at, rule=@moonalign.policy(direction=Forward)).row() == Some(0),
+  )
+}
